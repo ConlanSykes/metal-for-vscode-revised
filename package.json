@@ -1,7 +1,7 @@
 {
     "name": "metal-for-vscode-revised",
     "displayName": "Metal for VS Code Revised",
-    "publisher": "37cd899b-8dfc-67e6-9549-64ff67679aa5",
+    "publisher": "pipeline-designer",
     "version": "1.0.0",
     "license": "MIT",
     "description": "Modern syntax highlighting and language support for Apple Metal Shading Language (MSL 1.0–4.1, C++17, Ray Tracing, Mesh Shaders, Tensors & MPP).",
