@@ -16,4 +16,4 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm test
-      - run: npx --yes @vscode/vsce package
+      - run: npm run package

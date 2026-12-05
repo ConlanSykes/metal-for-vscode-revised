@@ -4,6 +4,19 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      auth:
+        description: Authentication method (oidc recommended, or pat via VSCE_PAT secret)
+        required: true
+        default: oidc
+        type: choice
+        options:
+          - oidc
+          - pat
+
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -19,9 +32,14 @@ jobs:
       - name: Publish to Visual Studio Marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          AUTH_MODE: ${{ inputs.auth || '' }}
         run: |
-          if [ -z "$VSCE_PAT" ]; then
-            echo "VSCE_PAT secret is not configured; skipping Marketplace publish."
-            exit 0
+          if [ "$AUTH_MODE" = "pat" ] || { [ -z "$AUTH_MODE" ] && [ -n "$VSCE_PAT" ]; }; then
+            if [ -z "$VSCE_PAT" ]; then
+              echo "::error::VSCE_PAT secret is not set."
+              exit 1
+            fi
+            npx vsce publish
+          else
+            npx vsce publish --oidc
           fi
-          npx --yes @vscode/vsce publish
