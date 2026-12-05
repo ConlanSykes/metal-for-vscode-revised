@@ -4,6 +4,16 @@ All notable changes to **Metal for VS Code Revised** will be documented in this 
 
 Original source: [tdecroyere/vscode-metal-shader](https://github.com/tdecroyere/vscode-metal-shader) by Thomas Decroyère.
 
+## [1.1.0] - 2026-12-05
+### Added
+- **Live Metal compiler diagnostics on macOS** powered by Apple's `xcrun metal -fsyntax-only`:
+  - Checks live unsaved buffers (`onType`, debounced) and saved files (`onSave`) with inline error/warning squiggles, `-W` diagnostic codes, and clickable `note:` related information (including errors in `#include`d headers)
+  - Status bar indicator showing active SDK / MSL standard and error/warning count
+  - Configurable settings: `metal.diagnostics.enable`, `metal.diagnostics.run`, `metal.diagnostics.debounceMs`, `metal.compiler.sdk`, `metal.compiler.languageVersion` (`auto`, `metal2.4`–`metal4.1`), `metal.compiler.includePaths` (`${workspaceFolder}` / `${fileDirname}`), `metal.compiler.extraArgs`, and `metal.compiler.xcrunPath`
+  - Commands: **Metal: Check Current Shader** and **Metal: Check Compiler Toolchain**
+  - Actionable one-time guidance if Xcode's Metal Toolchain component is missing (`xcodebuild -downloadComponent MetalToolchain`), and silent syntax-only fallback on Windows/Linux
+- Unit tests for compiler argument construction, Clang/Metal diagnostic parsing, toolchain classification, and process cancellation (`test/diagnostics.test.mjs`)
+
 ## [1.0.0] - 2026-12-05
 ### Added
 - Complete rewrite of the TextMate grammar supporting **Metal Shading Language 1.0 – 4.1** (C++17):

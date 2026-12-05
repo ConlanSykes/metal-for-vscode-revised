@@ -34,6 +34,29 @@ Modern syntax highlighting and language configuration for Apple's **Metal Shadin
   - Full preprocessor support (`#include`, `#import`, `#define`, `#undef`, `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif`, `#pragma`, `#error`, `#warning`, `#line`, `__METAL*` predefined macros)
   - C++17 raw and quoted strings with `os_log` format specifiers, doc comments (`/** */`, `///`), binary/hex/hex-float/half/bfloat numeric literals, digit separators, `if constexpr`, and placement `new`
 
+### Live Compiler Diagnostics (macOS)
+
+- Real-time Metal compiler error and warning squiggles powered by Apple's `xcrun metal -fsyntax-only`
+- Checks unsaved edits as you type (debounced) or on save, with clickable related notes for included headers
+- Status bar indicator showing pass/warning/error status and target SDK / MSL standard
+- Graceful fallback on non-macOS systems (syntax highlighting stays active with zero errors) and actionable setup guidance if Xcode's Metal Toolchain component isn't installed yet
+- Commands:
+  - `Metal: Check Current Shader` (`metal.checkShader`)
+  - `Metal: Check Compiler Toolchain` (`metal.checkToolchain`)
+
+#### Settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `metal.diagnostics.enable` | `true` | Enable live `xcrun metal` compiler diagnostics on macOS |
+| `metal.diagnostics.run` | `"onType"` | Run diagnostics `"onType"` (debounced) or `"onSave"` |
+| `metal.diagnostics.debounceMs` | `400` | Delay in ms before checking after edits (`onType`) |
+| `metal.compiler.sdk` | `"macosx"` | Apple SDK (`macosx`, `iphoneos`, `iphonesimulator`, `appletvos`, `appletvsimulator`, `xros`, `xrsimulator`) |
+| `metal.compiler.languageVersion` | `"auto"` | MSL standard (`auto`, `metal2.4`–`metal4.1`) |
+| `metal.compiler.includePaths` | `[]` | Extra `-I` header paths (supports `${workspaceFolder}`, `${fileDirname}`) |
+| `metal.compiler.extraArgs` | `[]` | Extra flags passed to `xcrun metal` (e.g. `["-Wall", "-DFOO=1"]`) |
+| `metal.compiler.xcrunPath` | `"/usr/bin/xcrun"` | Path to `xcrun` executable |
+
 ### Editor Experience
 
 - Supports both `.metal` and `.msl` shader files

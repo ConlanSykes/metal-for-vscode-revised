@@ -4,8 +4,12 @@
 .gitignore
 vsc-extension-quickstart.md
 node_modules/**
+src/**
 test/**
+tsconfig.json
+out/**/*.map
 package-lock.json
 *.vsix
+
 
 

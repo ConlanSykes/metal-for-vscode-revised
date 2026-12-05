@@ -2,9 +2,9 @@
     "name": "metal-for-vscode-revised",
     "displayName": "Metal for VS Code Revised",
     "publisher": "pipeline-designer",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "license": "MIT",
-    "description": "Modern syntax highlighting and language support for Apple Metal Shading Language (MSL 1.0–4.1, C++17, Ray Tracing, Mesh Shaders, Tensors & MPP).",
+    "description": "Modern syntax highlighting, language support, and live xcrun metal compiler diagnostics for Apple Metal Shading Language (MSL 1.0–4.1, C++17, Ray Tracing, Mesh Shaders, Tensors & MPP).",
     "repository": {
         "type": "git",
         "url": "https://github.com/ConlanSykes/metal-for-vscode-revised.git"
@@ -14,15 +14,20 @@
     },
     "homepage": "https://github.com/ConlanSykes/metal-for-vscode-revised#readme",
     "engines": {
-        "vscode": "^1.40.0"
+        "vscode": "^1.75.0"
     },
+    "main": "./out/extension.js",
+    "activationEvents": [
+        "onLanguage:metal"
+    ],
     "icon": "images/icon.png",
     "galleryBanner": {
         "color": "#0D1117",
         "theme": "dark"
     },
     "categories": [
-        "Programming Languages"
+        "Programming Languages",
+        "Linters"
     ],
     "keywords": [
         "metal",
@@ -36,16 +41,24 @@
         "mesh",
         "tensor",
         "metal4",
-        "mpp"
+        "mpp",
+        "diagnostics",
+        "linter"
     ],
     "scripts": {
-        "test": "node --test test/grammar.test.mjs",
-        "package": "vsce package",
-        "publish:azure": "vsce publish --azure-credential",
-        "publish:pat": "vsce publish"
+        "compile": "tsc -p ./",
+        "watch": "tsc -watch -p ./",
+        "vscode:prepublish": "npm run compile",
+        "test": "npm run compile && node --test test/grammar.test.mjs test/diagnostics.test.mjs",
+        "package": "npm run compile && vsce package",
+        "publish:azure": "npm run compile && vsce publish --azure-credential",
+        "publish:pat": "npm run compile && vsce publish"
     },
     "devDependencies": {
+        "@types/node": "^26.6.11",
+        "@types/vscode": "1.75.0",
         "@vscode/vsce": "^4.1.1",
+        "typescript": "^7.0.2",
         "vscode-oniguruma": "^2.0.1",
         "vscode-textmate": "^9.2.0"
     },
@@ -72,6 +85,95 @@
                 "scopeName": "source.metal",
                 "path": "./syntaxes/metal.tmLanguage.json"
             }
-        ]
+        ],
+        "commands": [
+            {
+                "command": "metal.checkShader",
+                "title": "Metal: Check Current Shader"
+            },
+            {
+                "command": "metal.checkToolchain",
+                "title": "Metal: Check Compiler Toolchain"
+            }
+        ],
+        "configuration": {
+            "title": "Metal Shader",
+            "properties": {
+                "metal.diagnostics.enable": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable live Metal compiler error and warning diagnostics on macOS using xcrun metal."
+                },
+                "metal.diagnostics.run": {
+                    "type": "string",
+                    "enum": [
+                        "onType",
+                        "onSave"
+                    ],
+                    "enumDescriptions": [
+                        "Run diagnostics automatically as you edit (debounced).",
+                        "Run diagnostics only when saving a file."
+                    ],
+                    "default": "onType",
+                    "description": "When to run the Metal compiler check."
+                },
+                "metal.diagnostics.debounceMs": {
+                    "type": "number",
+                    "default": 400,
+                    "minimum": 100,
+                    "maximum": 5000,
+                    "description": "Debounce delay in milliseconds before running diagnostics after edits when running onType."
+                },
+                "metal.compiler.sdk": {
+                    "type": "string",
+                    "enum": [
+                        "macosx",
+                        "iphoneos",
+                        "iphonesimulator",
+                        "appletvos",
+                        "appletvsimulator",
+                        "xros",
+                        "xrsimulator"
+                    ],
+                    "default": "macosx",
+                    "description": "Apple SDK passed to `xcrun -sdk` when compiling Metal shaders."
+                },
+                "metal.compiler.languageVersion": {
+                    "type": "string",
+                    "enum": [
+                        "auto",
+                        "metal2.4",
+                        "metal3.0",
+                        "metal3.1",
+                        "metal3.2",
+                        "metal4.0",
+                        "metal4.1"
+                    ],
+                    "default": "auto",
+                    "description": "Metal Shading Language standard passed via `-std=`. Choose `auto` to use the active SDK default."
+                },
+                "metal.compiler.includePaths": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [],
+                    "description": "Additional header search paths (`-I`). Supports `${workspaceFolder}` and `${fileDirname}`."
+                },
+                "metal.compiler.extraArgs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [],
+                    "description": "Additional flags passed to `xcrun metal` (for example `[\"-Wall\", \"-DMY_FLAG=1\"]`)."
+                },
+                "metal.compiler.xcrunPath": {
+                    "type": "string",
+                    "default": "/usr/bin/xcrun",
+                    "description": "Path to the `xcrun` executable on macOS."
+                }
+            }
+        }
     }
 }

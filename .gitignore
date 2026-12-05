@@ -298,8 +298,10 @@ paket-files/
 __pycache__/
 *.pyc
 
-# VS Code extension packages
+# VS Code extension packages & build output
 *.vsix
+out/
+
 
 
 # Cake - Uncomment if you are using it
